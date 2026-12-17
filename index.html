@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mes courses</title>
+<meta name="theme-color" content="#ffd91a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Courses">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--fond:light-dark(#f1f4fb,#10141f);--carte:light-dark(#fff,#1b2130);--encre:light-dark(#17203a,#eef1f8);--doux:light-dark(#4d556b,#aab3c7);--trait:light-dark(#c3c9d8,#38415a);--bleu:#1f4fd8;--jaune:#ffd91a;--nuit:#17203a;--alerte:light-dark(#a82a12,#ff9c86)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--fond);color:var(--encre);font:16px/1.3 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation}
+h2:focus{outline:0!important}:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+[hidden]{display:none!important}
+.prix{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+header{flex:none;background:var(--jaune);color:var(--nuit);padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 14px}
+header>div,main{max-width:760px;margin:0 auto;width:100%}
+.haut{display:flex;align-items:center;gap:8px}
+h1{font-size:17px;font-weight:600;margin:0;flex:1}
+.haut button{border:2px solid var(--nuit);border-radius:10px;padding:0 12px;font-weight:600;font-size:15px}
+.tot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 0 12px}
+#total{font-size:58px}
+#infos{text-align:right;font-size:15px;font-weight:500;padding-bottom:4px}
+.cherche{display:flex;gap:8px}
+#q{flex:1;height:52px;border:2px solid var(--nuit);border-radius:12px;background:#fff;color:var(--nuit);padding:0 14px;font-size:17px;font-weight:500}
+#q::placeholder{color:#596075}
+#efface{background:var(--nuit);color:#fff;border-radius:12px;padding:0 14px;font-weight:600}
+main{flex:1;overflow-y:auto;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 90px)}
+h2{font-size:18px;margin:0 0 10px}
+.titre{display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px}.titre h2{margin:0}
+.titre button{background:var(--bleu);color:#fff;border-radius:10px;padding:0 14px;font-weight:600}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:8px}
+.vide{color:var(--doux);margin:4px 0 20px}
+.t{border-radius:12px;display:flex;flex-direction:column;background:var(--carte);border:1px solid var(--trait);overflow:hidden}
+.t .corps{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px 4px;font-weight:600;font-size:15px;line-height:1.18;width:100%;overflow-wrap:break-word}
+.t svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.t .p{font-size:15px;font-weight:500;color:var(--doux);padding:0 6px 10px;text-align:center}
+.t.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+.et{align-self:center;display:flex;align-items:center;padding:0 4px}
+.et span{background:var(--jaune);color:var(--nuit);font-size:20px;padding:5px 8px;border-radius:4px}
+.et.sans span{background:#fff;font-size:17px}
+.qt{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:17px}
+.qt button{width:44px;font-size:24px;font-weight:600;padding:0}
+.t.pris{opacity:.62}.t.pris .corps{text-decoration:line-through}
+#rayons{display:flex;gap:8px;overflow-x:auto;margin:24px -16px 12px;padding:2px 16px;scrollbar-width:none}
+#rayons button{flex:none;border:1px solid var(--trait);border-radius:22px;padding:0 16px;font-weight:600;background:var(--carte)}
+#rayons button[aria-pressed=true]{background:var(--encre);color:var(--fond);border-color:var(--encre)}
+dialog{border:0;padding:0;background:var(--fond);color:var(--encre);width:min(100%,560px);max-width:none;margin:auto auto 0;max-height:92%;border-radius:18px 18px 0 0}
+dialog::backdrop{background:rgba(10,14,26,.6)}
+.f{padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 20px);display:flex;flex-direction:column;gap:14px}
+.f h2{font-size:22px;margin:0}.f p{margin:0}.f h3{margin:6px 0 0;font-size:17px}
+.f label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:15px}
+.f input:not([type=checkbox]),.f select,.f textarea{width:100%;min-height:48px;border:1px solid var(--trait);border-radius:10px;background:var(--carte);padding:8px 12px;font-size:16px;font-weight:500}
+.f textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:14px}
+.gros{background:var(--bleu);color:#fff;border-radius:12px;min-height:52px;padding:0 16px;font-weight:600;font-size:17px}
+.sec{border:2px solid var(--trait);border-radius:12px;min-height:48px;padding:0 16px;font-weight:600}
+.rouge{color:var(--alerte)}
+.note{color:var(--doux);font-size:15px}
+.hist{display:flex;gap:6px;flex-wrap:wrap}.hist span{background:var(--carte);border-radius:6px;padding:4px 8px;font-size:15px}
+.barre{height:12px;border-radius:6px;background:var(--trait);overflow:hidden}.barre i{display:block;height:100%;width:0;background:var(--bleu)}
+.lg{border-top:1px solid var(--trait);padding:10px 0;display:grid;grid-template-columns:44px 1fr 92px;gap:4px 8px;align-items:center}
+.lg input[type=checkbox]{width:24px;height:24px;accent-color:var(--bleu);justify-self:center}
+.lg .brut{font:13px ui-monospace,monospace;color:var(--doux);overflow-wrap:anywhere}
+.lg .etat{font-size:14px;font-weight:600}
+.lg .choix{grid-column:2/4;display:flex;flex-direction:column;gap:6px}
+.lg input.pr{text-align:right;font-weight:700}
+.bon,.faux{border-radius:10px;padding:10px 12px;font-weight:600}
+.bon{background:light-dark(#dcf3e6,#173d2b)}.faux{background:light-dark(#ffe3dc,#4d2018)}
+pre{margin:0;background:var(--carte);border-radius:10px;padding:12px;overflow-x:auto;font-size:13px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);max-width:520px;margin:auto;background:#17203a;color:#fff;border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;min-height:56px;border:1px solid #46506b}
+#toast span{flex:1}#toast button{color:var(--jaune);font-weight:700;padding:0 12px}
+@media(prefers-reduced-motion:no-preference){.t{transition:opacity .15s}}
+</style>
+</head>
+<body>
+<header><div>
+  <div class="haut"><h1>Mes courses</h1><button id="b-ticket">Ajouter un ticket</button><button id="b-part">Partage</button></div>
+  <div class="tot"><div id="total" class="prix">0,00 €</div><div id="infos"></div></div>
+  <div class="cherche"><input id="q" type="text" autocomplete="off" enterkeyhint="done" aria-label="Que veux-tu acheter ?" placeholder="Que veux-tu acheter ?"><button id="efface" hidden>Effacer</button></div>
+</div></header>
+<main>
+  <div id="zone-liste"><h2>À acheter</h2><p class="vide" id="vide">Ta liste est vide. Touche un produit plus bas, ou écris-le en haut.</p><div class="grille" id="liste"></div></div>
+  <div id="zone-pris" hidden><div class="titre"><h2>Dans le chariot</h2><button id="fini">Courses terminées</button></div><div class="grille" id="pris"></div></div>
+  <div id="rayons"></div>
+  <div class="grille" id="cat"></div>
+</main>
+<dialog id="d-prod"><form class="f" method="dialog">
+  <h2 id="p-titre" tabindex="-1" autofocus>Produit</h2>
+  <label>Nom<input id="p-nom" type="text"></label>
+  <label>Prix à l'unité, en euros<input id="p-prix" type="text" inputmode="decimal" placeholder="Pas encore de prix"></label>
+  <label>Rayon<select id="p-rayon"></select></label>
+  <div class="hist" id="p-hist"></div>
+  <p class="note" id="p-note" hidden>Prix variable : l'estimation est la moyenne de tes derniers achats.</p>
+  <button class="gros" id="p-ok" value="ok">Enregistrer</button>
+  <button class="sec" type="button" id="p-ret">Retirer de la liste</button>
+  <button class="rouge" type="button" id="p-sup">Supprimer ce produit</button>
+</form></dialog>
+<dialog id="d-ticket"><div class="f">
+  <h2 tabindex="-1" autofocus>Ajouter un ticket</h2>
+  <div id="k1" class="f" style="padding:0"><p>Choisis les captures de ton ticket Leclerc. S'il est long, prends-en plusieurs qui se chevauchent un peu.</p>
+    <input id="fic" type="file" accept="image/*" multiple aria-label="Captures du ticket">
+    <p class="note">Les images sont lues sur ton téléphone et ne sont pas envoyées. La première lecture est plus longue, le temps de charger l'outil.</p></div>
+  <div id="k2" hidden><p id="k-txt">Préparation…</p><div class="barre" style="margin-top:10px"><i id="k-bar"></i></div></div>
+  <div id="k3" hidden></div>
+  <button class="gros" id="k-ok" hidden>Enregistrer les prix</button>
+  <button class="sec" id="k-non">Fermer</button>
+</div></dialog>
+<dialog id="d-part"><div class="f">
+  <h2 tabindex="-1" autofocus>Partage</h2>
+  <div id="s-non" class="f" style="padding:0">
+    <p>La liste et les prix se mettent à jour en direct sur les deux téléphones.</p>
+    <h3>J'ai reçu une invitation</h3>
+    <label>Colle-la ici<textarea id="s-inv" style="min-height:64px"></textarea></label>
+    <button class="gros" id="s-rej">Rejoindre</button>
+    <p class="note">La liste partagée remplacera celle de ce téléphone.</p>
+    <h3>Je crée le partage</h3>
+    <p>Dans la console Firebase, crée un projet, active Firestore et la connexion « Anonyme » (Authentication), puis colle ces règles dans Firestore :</p>
+    <pre id="s-regles"></pre><button class="sec" id="s-copr">Copier les règles</button>
+    <label>Colle le bloc firebaseConfig<textarea id="s-conf" placeholder="const firebaseConfig = { … }"></textarea></label>
+    <button class="gros" id="s-cre">Créer le partage</button>
+  </div>
+  <div id="s-oui" class="f" style="padding:0" hidden>
+    <p id="s-etat"></p>
+    <p>Copie l'invitation et envoie-la. Sur l'autre téléphone : ouvrir l'appli, Partage, coller, Rejoindre.</p>
+    <button class="gros" id="s-cop">Copier l'invitation</button>
+    <textarea id="s-txt" readonly aria-label="Invitation"></textarea>
+    <p class="note">Garde-la pour vous deux : elle donne accès à la liste.</p>
+    <button class="rouge" id="s-stop">Arrêter le partage sur ce téléphone</button>
+  </div>
+  <p class="rouge" id="s-err" role="alert"></p>
+  <button class="sec" id="s-ferme">Fermer</button>
+</div></dialog>
+<div id="toast" role="status" hidden><span></span><button></button></div>
+<script>
+// Produits lus sur tes tickets : libellé du ticket | nom affiché | rayon | dessin | prix relevés (mois-jour:centimes, 2026)
+const DEPART = `
+1/2 REBLOCHON 240G FRUITIER|Demi-reblochon 240 g|Crèmerie|fromage|10-27:385 11-06:385
+BEURRIER DX 250G NORMAND|Beurre doux normand 250 g|Crèmerie|beurre|10-12:329 10-27:335
+BOURSIN AFH 10P 160G|Boursin ail et fines herbes|Crèmerie|fromage|09-26:240
+BRIDELICE SEMI EPAISSE 25CLX2|Crème Bridélice × 2|Crèmerie|yaourt|10-12:271 10-27:270 11-06:270
+BRIE DE MEAUX 1/12 ROCHEBRUNE|Brie de Meaux|Crèmerie|fromage|10-12:670
+CAPRICE MINI FILET 6X50G|Mini Caprice × 6|Crèmerie|fromage|09-26:516
+MINI CAPRICE 31%MG FILET 5X50G|Mini Caprice × 5|Crèmerie|fromage|12-02:359
+CHEESECAKE ZESTE CITRON 2X90G|Cheesecake citron × 2|Crèmerie|yaourt|10-12:312
+COMTE PRESIDENT 200G|Comté 200 g|Crèmerie|fromage|09-26:356
+CREME BRULEE RIANS X3 :3X100G|Crème brûlée × 3|Crèmerie|yaourt|10-27:339 11-06:339
+DESS. AMANDINE POIRE LA :4X85G|Dessert amandine poire × 4|Crèmerie|yaourt|10-27:259
+GU INSPIRATION BANOFFEE 2X86G|Gü banoffee × 2|Crèmerie|yaourt|10-12:275 10-27:275
+ILE GOURMANDE VANILLE 11CLX6|Île gourmande vanille × 6|Crèmerie|yaourt|11-06:292
+KIRI 12 PORTIONS 216G|Kiri × 12|Crèmerie|fromage|09-26:290
+LE VIENNOIS CAFE 4X100G|Viennois café × 4|Crèmerie|yaourt|10-12:157
+VIENNOIS EXTREME CAFE 90G X4|Viennois extrême café × 4|Crèmerie|yaourt|10-27:175 11-06:176
+VIENNOIS VANIL/CARAMEL 100GX4|Viennois vanille caramel × 4|Crèmerie|yaourt|10-12:166 10-27:166 11-06:166 12-02:167
+MINIBABY F16 352G|Mini Babybel × 16|Crèmerie|fromage|09-26:598 10-12:559
+MINI BABY X22 484G|Mini Babybel × 22|Crèmerie|fromage|10-27:796 11-06:796 12-02:796
+MOUSS CHOC A L'ANCIENNE 2X100G|Mousse choco à l'ancienne × 2|Crèmerie|yaourt|12-02:352
+MOUSS CHOC LAIT 2X100G|Mousse choco lait 2 × 100 g|Crèmerie|yaourt|11-06:364 12-02:361
+MOUSSE CHOCOLAT AU LAIT 2X70G|Mousse choco lait 2 × 70 g|Crèmerie|yaourt|11-06:286
+MOZARELLA LUCIA 400G|Mozzarella 400 g|Crèmerie|fromage|09-26:430 10-27:427
+PARMIGIANO REGGIA.RAPE AOP 60G|Parmesan râpé 60 g|Crèmerie|fromage|09-26:159
+PRESIDENT POINTE DE BRIE,200G|Pointe de brie 200 g|Crèmerie|fromage|09-26:203
+PTIT YOP AROM FRAMBOISE 6X180G|P'tit Yop framboise × 6|Crèmerie|yop|10-12:286 10-22:278 11-06:275 12-02:279
+PTIT YOP AROM VANILLE 6X180G|P'tit Yop vanille × 6|Crèmerie|yop|09-26:279 10-12:278 10-22:278 11-06:280 12-02:279
+YAB PTIT YOP AROM FRAISE6X180G|P'tit Yop fraise × 6|Crèmerie|yop|11-06:266 12-02:268
+PT YOP AROM FRUITS ROUG:6X180G|P'tit Yop fruits rouges × 6|Crèmerie|yop|09-26:257
+ST CARAMEL BOTTLE RPET 220ML|Boisson café caramel 220 ml|Crèmerie|yop|12-02:183
+Y A LA GRECQUE MYRTILLES 4X125|Yaourt grec myrtilles × 4|Crèmerie|yaourt|12-02:260
+YAOURTS GRECQUE NATURE 150GX4|Yaourt grec nature × 4|Crèmerie|yaourt|10-22:211 12-02:210
+YT GREC 10% NAT DELTA 2X150G|Yaourt grec Delta × 2|Crèmerie|yaourt|10-12:281
+COCACOLA LEMON BTE 6X33CL|Coca citron 6 × 33 cl|Boissons|canette|11-06:469
+COMPAL ANANAS|Compal ananas|Boissons|bouteille|09-26:130 10-12:130
+COMPAL MANGUE|Compal mangue|Boissons|bouteille|09-26:137 10-12:137 10-27:137 11-06:137
+COMPAL MARACUJA|Compal maracuja|Boissons|bouteille|09-26:137 10-12:137 10-27:137 11-06:137 12-02:137
+COMPAL ORANGE ALGARVE 20CL|Compal orange|Boissons|bouteille|09-26:148 11-06:148
+COMPAL PECHE|Compal pêche|Boissons|bouteille|09-26:137
+COMPAL POIRE|Compal poire|Boissons|bouteille|10-12:130
+COMPAL POMME100%VERRE 20CL/15|Compal pomme|Boissons|bouteille|09-26:120 10-12:120 10-27:120
+EAU EVIAN PET 6X1.5L|Evian 6 × 1,5 L|Boissons|bouteille|11-06:360
+EAU GAZEUSE FRIZE ANANAS 4X25C|Frize ananas × 4|Boissons|bouteille|09-26:281 10-12:281 11-06:281
+PEDRA FRUITS ROUGES 4X25CL|Pedras fruits rouges × 4|Boissons|bouteille|11-06:397 12-02:443
+FANTA CITRON SLEEK CAN 6X33CL|Fanta citron × 6|Boissons|canette|10-27:359 11-06:359
+FANTA MANG/FRUIT DRAGON6X33CL|Fanta mangue dragon × 6|Boissons|canette|11-06:359
+LIPTON ICE TEA MANGUE 1.25L|Ice Tea mangue 1,25 L|Boissons|bouteille|10-12:198 10-27:198 11-06:198
+LIPTON ICE TEA PECHE 12X15CL|Ice Tea pêche 12 × 15 cl|Boissons|canette|09-26:435 10-27:435
+LIPTON PECHE SLEEK CAN 6X33CL|Ice Tea pêche 6 × 33 cl|Boissons|canette|10-12:285 11-06:279
+LIPTON TROPICAL CAN 6X33|Ice Tea tropical × 6|Boissons|canette|09-26:369
+MONSTER ENERGY ZERO BTE 50CL|Monster zéro 50 cl|Boissons|canette|10-27:165
+OASIS POMME POIRE 6X33CL|Oasis pomme poire × 6|Boissons|canette|10-27:390
+OASIS TROPICAL 1/2P.BTE6X33CL|Oasis tropical × 6|Boissons|canette|10-12:320
+REDBULL WINTER EDITION 25CL|Red Bull hiver 25 cl|Boissons|canette|10-12:116
+SUMOL ANANAS BOITE 33CL X6|Sumol ananas × 6|Boissons|canette|10-12:528 11-06:528 12-02:528
+D'AUCY P.POIS/CAROTTE BIO 58CL|Petits pois carottes bio|Épicerie|conserve|09-26:231
+IDEE SURPRISE!CANAPE ROND NAT.|Canapés ronds|Épicerie|pain|12-02:151
+K CALENDRIER 336G :336G|Calendrier de l'avent Kinder|Épicerie|paquet|12-02:1595
+MUTTI PULPE TOM.MCX BIO 400GX2|Pulpe de tomate Mutti × 2|Épicerie|conserve|09-26:231 12-02:231
+NOCCIOLATA PATE A TARTINER BIO|Nocciolata|Épicerie|conserve|11-06:345
+PATE DE CURRY ROUGE 110G|Pâte de curry rouge|Épicerie|conserve|10-12:180
+PERSILLADE PROVENCALE DUCROS 3|Persillade|Épicerie|conserve|09-26:173
+PIRI PIRI 100G MACARICO|Piri-piri|Épicerie|conserve|12-02:152
+R LAIT DE COCO BIO 200ML|Lait de coco bio 200 ml|Épicerie|conserve|10-12:125
+R MAIS BIO SS SUC.AJOU.2X140G|Maïs bio × 2|Épicerie|conserve|09-26:166
+RIZ CAROLINO CACAROLA 1KG|Riz carolino 1 kg|Épicerie|paquet|10-12:251
+SAC OPEN UP 1KG BICA GRANULO|Café en grains Bica 1 kg|Épicerie|cafe|12-02:629
+SARDINES PETISCO|Sardines Petisco|Épicerie|conserve|10-12:203
+SAUCE SOJA|Sauce soja|Épicerie|bouteille|10-12:233
+AJAX AIR FRAIS CERISIER 1,25L|Ajax cerisier 1,25 L|Entretien|flacon|12-02:238
+EPONGES PRO CLEAN 2 + 1|Éponges 2 + 1|Entretien|eponge|10-27:378
+LOT 2 EPONGES SALLE DE BAIN|Éponges salle de bain × 2|Entretien|eponge|10-27:509
+FINISH NETTOYANT CITRON 250ML|Nettoyant machine Finish citron|Entretien|flacon|11-06:459
+FINISH NETTOYANT MACHINE 250ML|Nettoyant machine Finish|Entretien|flacon|09-26:264
+GEL WC 100% DETARTRANT 750ML|Gel WC 750 ml|Entretien|flacon|10-27:150
+LE DELICAT - QUOTIDIEN DOUCEUR|Le Délicat quotidien douceur|Entretien|papier|10-27:241
+SKIP LIQ.CYCLE COURT EXP.57LAV|Lessive Skip 57 lavages|Entretien|flacon|10-12:1655
+SUN ADDITIFS LAVE VAISSELLE 1|Additif lave-vaisselle Sun|Entretien|flacon|09-26:107
+SUN GEL LV TOUT EN1 CIT.52LAV|Gel lave-vaisselle Sun 52 lavages|Entretien|flacon|11-06:830
+SUN RINCAGE SECHAGE 500ML|Liquide de rinçage Sun|Entretien|flacon|11-06:346
+VINAIGRE DE NETTOYAGE 14. 1L|Vinaigre ménager 1 L|Entretien|flacon|12-02:102
+DEO-SOIN SOLIDE HUILE COCO 50G|Déo solide coco|Hygiène|flacon|10-12:698
+ELMX TB EXP PRECISION SENSITIV|Brosse à dents Elmex|Hygiène|brosse|10-27:399
+GELEE DE DOUCHE - EAU DE COCO|Gelée de douche coco|Hygiène|flacon|10-12:324 11-06:308
+LPM DCH ALOE VERA BIO 400ML|Douche LPM aloe vera 400 ml|Hygiène|flacon|10-12:230
+LPM DCHE LILAS 300ML|Douche LPM lilas 300 ml|Hygiène|flacon|11-06:254
+LPM LAIT CORPS HT AVOINE 250ML|Lait corps LPM avoine|Hygiène|flacon|10-12:423 11-06:423
+MENEX DEO BARBER CLUB ATO150ML|Déo Men Expert 150 ml|Hygiène|flacon|11-06:246
+USH DCHE MINER.MARINS 490ML|Douche Ushuaïa 490 ml|Hygiène|flacon|10-12:367
+USH ECORECHA.MINER.MARIN 500ML|Recharge douche Ushuaïa|Hygiène|flacon|10-12:353
+CHOURICO CEVADAS 250G TRADITIO|Chouriço 250 g|Charcuterie|saucisse|11-06:483
+CONFIT OIGNONS BOCAL 50G|Confit d'oignons|Charcuterie|conserve|12-02:149
+CONFITURE FIGUES BOCAL 50G|Confiture de figues|Charcuterie|conserve|12-02:149
+FOIE GRAS CANARD ENT IGP :125G|Foie gras 125 g|Charcuterie|paquet|12-02:1350
+PAIN D'EPICES SPECIAL FG 120G|Pain d'épices|Charcuterie|pain|12-02:330
+LOMO EMBUCHADO GRAN RESERVA|Lomo embuchado|Charcuterie|saucisse|10-27:1590
+MINI JUST'UN DELICE NX JB 80G|Mini Just'un délice noix jambon|Charcuterie|saucisse|10-27:272
+MINI BUCHETTE NOISETTE|Mini-bûchettes noisette|Charcuterie|fromage|12-02:407
+MINI BUCHETTES CHORIZO|Mini-bûchettes chorizo|Charcuterie|fromage|10-22:407 10-27:407
+LES MINI BUCHETTES NATURE|Mini-bûchettes nature|Charcuterie|fromage|12-02:394
+PLATEAU CHARC ESPAGNOLE 240G|Plateau charcuterie espagnole|Charcuterie|saucisse|09-26:549 10-12:549 12-02:549
+BOUCHERIE TRAD|Boucherie à la coupe|Boucherie|viande|09-26:2865 09-26:906 10-12:1981 10-27:1969 11-06:1875 12-02:2316
+PERSIL FRISE|Persil frisé|Fruits et légumes|feuille|09-26:120 10-27:120
+POTIMARON|Potimarron|Fruits et légumes|feuille|09-26:375
+2032 X4 GRAND BLISTER|Piles 2032 × 4|Maison|paquet|12-02:881
+5 PLATEAUX 33X23CM OR|Plateaux dorés × 5|Maison|paquet|12-02:121
+5 PLATEAUX 33X23CM ROUGE|Plateaux rouges × 5|Maison|paquet|12-02:121
+FLORELLI PINSA ROMANA 230G|Pinsa romana 230 g|Traiteur|pain|10-22:332
+HAPPY SALMON|Sushi Happy Salmon|Traiteur|poisson|10-22:1223
+MAKI CONCOMBRE|Maki concombre|Traiteur|poisson|10-22:375
+SUSHI SAUMON X6|Sushi saumon × 6|Traiteur|poisson|10-22:850
+`.trim().split('\n').map(l => l.split('|'));
+// Les classiques, sans prix tant qu'ils n'ont pas été vus sur un ticket
+const CLASSIQUES = {
+  'Fruits et légumes|feuille': 'Pommes,Bananes,Tomates,Salade,Carottes,Oignons,Pommes de terre,Citrons,Courgettes,Ail,Avocats,Champignons',
+  'Crèmerie|yop': 'Lait,Œufs,Emmental râpé',
+  'Épicerie|paquet': 'Pâtes,Farine,Sucre,Sel,Huile d\'olive,Céréales,Biscuits,Chocolat,Thon,Croquettes chat',
+  'Épicerie|pain': 'Pain,Pain de mie',
+  'Boucherie|viande': 'Poulet,Steak haché',
+  'Entretien|papier': 'Papier toilette,Essuie-tout,Sacs poubelle,Liquide vaisselle',
+  'Hygiène|flacon': 'Shampoing,Dentifrice'
+};
+// Lecture d'un ticket E.Leclerc : du texte brut vers une liste d'articles
+function cle(t) {
+  return t.toUpperCase().replace(/Œ/g, 'OE').normalize('NFD').replace(/[^A-Z0-9]/g, '');
+}
+function cents(t) { return Math.round(parseFloat(t.replace(',', '.')) * 100); }
+function lireTicket(texte) {
+  const res = { date: null, total: null, nb: null, lignes: [] };
+  let rayon = '', attente = null, fini = false;
+  const d = texte.match(/(?:Ticket du|Ticket)\s+(\d{2})[.\/](\d{2})[.\/](\d{2})/i);
+  if (d) res.date = '20' + d[3] + '-' + d[2] + '-' + d[1];
+  for (let l of texte.split('\n')) {
+    l = l.trim();
+    if (!l || fini) continue;
+    const tot = l.match(/^Total\s+(\d+)\s+articles?\D*(\d+[.,]\d{2})/i);
+    if (tot) { res.nb = +tot[1]; res.total = cents(tot[2]); fini = true; continue; }
+    if (/^\(?[AZ]\)|^Caisse|^Ticket|Ticket du|TTC|^T[ée]l/i.test(l)) continue;
+    const r = l.match(/^(?:>>|»|>)\s*(.+)/);
+    if (r) { rayon = r[1].trim(); attente = null; continue; }
+    const q = l.match(/^(\d{1,2})\s*[xX×][xX×\s]*(\d+[.,]\d{2})\D*\s(\d+[.,]\d{2})/);
+    if (q) {
+      if (attente) {
+        const n = +q[1], ttc = cents(q[3]);
+        let pu = cents(q[2]);
+        if (pu * n !== ttc) pu = Math.round(ttc / n);
+        res.lignes.push({ t: attente, q: n, pu, ttc, r: rayon });
+      }
+      attente = null; continue;
+    }
+    const a = l.match(/^(.*[A-Za-z].*?)[\s,]+(\d{1,3}[.,]\d{2})(?:\s+\S{1,2})?$/);
+    if (a) { const p = cents(a[2]); res.lignes.push({ t: net(a[1]), q: 1, pu: p, ttc: p, r: rayon }); attente = null; continue; }
+    attente = /[A-Z]{3}/.test(l) ? net(l) : null;
+  }
+  return res;
+}
+function net(t) { return t.replace(/^[^A-Za-z0-9]+/, '').replace(/[_|]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function dist(a, b) {
+  let v = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const w = [i];
+    for (let j = 1; j <= b.length; j++) w[j] = Math.min(v[j] + 1, w[j - 1] + 1, v[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    v = w;
+  }
+  return v[b.length];
+}
+function proche(a, b) {
+  if (a === b) return true;
+  if (a.length < 9 || Math.abs(a.length - b.length) > 2) return false;
+  return a.replace(/\D/g, '') === b.replace(/\D/g, '') && dist(a, b) <= 2;
+}
+// Plusieurs captures du même ticket : on aligne les lignes communes (plus longue suite commune),
+// puis on garde une fois chaque ligne, même si l'une des captures l'a ratée.
+function recoller(a, b) {
+  const pareil = (x, y) => x.ttc === y.ttc && proche(cle(x.t), cle(y.t));
+  const L = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--)
+    L[i][j] = pareil(a[i], b[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const res = []; let i = 0, j = 0, da = [], db = [];
+  const vider = () => { // même prix des deux côtés : même ligne, lue différemment
+    for (const x of db) { const k = da.findIndex(y => y.ttc === x.ttc); if (k >= 0) da.splice(k, 1); }
+    res.push(...da, ...db); da = []; db = [];
+  };
+  if (!L[0][0]) return a.concat(b);
+  while (i < a.length && j < b.length) {
+    if (pareil(a[i], b[j])) { vider(); res.push(b[j].r ? b[j] : a[i]); i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) da.push(a[i++]); else db.push(b[j++]);
+  }
+  da.push(...a.slice(i)); db.push(...b.slice(j)); vider();
+  return res;
+}
+const $ = id => document.getElementById(id);
+const RAYONS = ['Fruits et légumes', 'Boucherie', 'Charcuterie', 'Traiteur', 'Crèmerie', 'Épicerie', 'Boissons', 'Hygiène', 'Entretien', 'Maison', 'Autres'];
+const ICONES = {
+  yaourt: 'M8 10h16l-2 18H10zM6 10h20M9 18h14', yop: 'M12 4h8v5l2 4v15H10V13l2-4zM12 9h8M10 18h12M10 23h12',
+  fromage: 'M4 17L22 6c4 1 6 5 6 11v9H4zM4 17h24M11 22h.1M20 21a1.5 1.5 0 1 0 .1 0', beurre: 'M4 14l6-5h18v10l-6 5H4zM4 14h18v10M22 14l6-5M13 14v10',
+  bouteille: 'M13 4h6v5l3 5v14H10V14l3-5zM13 9h6M10 18h12M10 23h12', canette: 'M11 5h10l2 4v15l-2 4H11l-2-4V9zM9 9h14M9 24h14M14 5l2 2',
+  conserve: 'M10 5h12v5H10zM8 10h16v18H8zM8 15h16M8 23h16', paquet: 'M8 6h16l-2 4 3 18H7l3-18zM10 10h12M12 19h8', pain: 'M6 14a5 5 0 0 1 4-8h12a5 5 0 0 1 4 8v13H6z',
+  cafe: 'M5 12h17v8a6 6 0 0 1-6 6h-5a6 6 0 0 1-6-6zM22 14h2a3 3 0 0 1 0 7h-2M10 8V4M16 8V4', flacon: 'M9 12h14v16H9zM12 12V6h8v6M13 18h6M13 22h6',
+  eponge: 'M5 12h22v12H5zM5 18h22M10 15h.1M16 15h.1M22 15h.1', papier: 'M12 6a6 4 0 1 0 .1 0M6 10v12a6 4 0 0 0 12 0V10M18 10h8v14h-8',
+  brosse: 'M14 3h5v11h-5zM16 14v15M11 5h3M11 8h3M11 11h3', saucisse: 'M6 12c0-6 8-6 8 0 0 5 4 6 8 5 6-1 7 7 1 9C13 29 6 22 6 12zM9 8L7 4M27 23l3 2',
+  viande: 'M13 19a8 8 0 1 1 6 4c-3 0-4 0-6 2l-3 3-2-2-3-1 1-3 4-1c1 0 2-1 3-2z', feuille: 'M6 26C4 12 14 5 27 5c1 14-7 23-18 20M6 28c3-8 8-13 14-16',
+  poisson: 'M4 16c5-8 14-8 19 0-5 8-14 8-19 0zM23 16l6-5v10zM10 15h.1', sac: 'M7 10h18l2 18H5zM11 10a5 5 0 0 1 10 0'
+};
+const IC_RAYON = { 'Fruits et légumes': 'feuille', Boucherie: 'viande', Charcuterie: 'saucisse', Traiteur: 'poisson', 'Crèmerie': 'yaourt', 'Épicerie': 'conserve', Boissons: 'bouteille', 'Hygiène': 'flacon', Entretien: 'flacon', Maison: 'paquet' };
+const MEMO = 'courses-v1', PART = 'courses-partage';
+const euro = c => (c / 100).toFixed(2).replace('.', ',') + ' €';
+const simple = t => t.toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').replace(/\s+/g, ' ').trim();
+const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const jour = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+const joli = d => d.slice(8) + '.' + d.slice(5, 7) + '.' + d.slice(2, 4);
+const lirePrix = t => { const m = String(t).replace(/\s|€/g, '').replace(',', '.'); return /^\d+(\.\d{1,2})?$/.test(m) ? Math.round(m * 100) : null; };
+
+// --- Données : produits {n nom, r rayon, i dessin, p prix, v prix variable, h [[date, prix]], k libellés} et liste {q, d dans le chariot}
+function prixDe(p) {
+  if (!p.h.length) return null;
+  const h = p.h.map(x => x[1]);
+  if (!p.v) return h[h.length - 1];
+  const d = h.slice(-6);
+  return Math.round(d.reduce((s, x) => s + x, 0) / d.length);
+}
+function depart() {
+  const s = { prod: {}, liste: {} };
+  for (const [t, n, r, i, h] of DEPART) {
+    const p = { n, r, i, v: r === 'Boucherie', h: h.split(' ').map(x => ['2026-' + x.split(':')[0], +x.split(':')[1]]), k: [cle(t)] };
+    p.p = prixDe(p); s.prod[cle(t)] = p;
+  }
+  for (const g in CLASSIQUES) for (const n of CLASSIQUES[g].split(',')) {
+    const [r, i] = g.split('|'); s.prod['C' + cle(n)] = { n, r, i, v: false, h: [], k: [], p: null };
+  }
+  return s;
+}
+let S, rayon = 'Habituels';
+try { S = JSON.parse(localStorage.getItem(MEMO)); } catch (e) {}
+if (!S || !S.prod) S = depart();
+function garder() { try { localStorage.setItem(MEMO, JSON.stringify(S)); } catch (e) { toast('Le téléphone refuse d\'enregistrer la liste.'); } }
+// Toute modification passe par ici : téléphone d'abord, partage ensuite. v = null supprime.
+function mettre(col, id, v) {
+  if (v) S[col][id] = v; else delete S[col][id];
+  garder();
+  if (foyer) envoyer(col, id, v);
+  else if (partage) { attente[col + '/' + id] = v || null; try { localStorage.setItem(MEMO + '-attente', JSON.stringify(attente)); } catch (e) {} }
+}
+function envoyer(col, id, v) { const d = foyer.collection(col).doc(id); (v ? d.set(versCloud(v)) : d.delete()).catch(refus); }
+// Modifications faites avant que le partage soit connecté : envoyées dès qu'il l'est
+let attente = {};
+try { attente = JSON.parse(localStorage.getItem(MEMO + '-attente')) || {}; } catch (e) {}
+// Firestore refuse les tableaux de tableaux : l'historique voyage en texte
+const versCloud = v => v.h ? { ...v, h: JSON.stringify(v.h) } : v;
+const duCloud = v => v.h !== undefined ? { ...v, h: JSON.parse(v.h) } : v;
+const enListe = () => Object.keys(S.liste).filter(id => S.prod[id]);
+const passages = p => new Set(p.h.map(x => x[0])).size;
+
+// --- Affichage
+const dessin = p => `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${ICONES[p.i] || ICONES.sac}"/></svg>`;
+function tuileListe(id) {
+  const p = S.prod[id], l = S.liste[id], n = esc(p.n);
+  return `<div class="t on${l.d ? ' pris' : ''}" data-id="${esc(id)}"><button class="corps" data-a="pris" aria-label="${l.d ? 'Remettre à acheter' : 'Mettre dans le chariot'} : ${n}">${dessin(p)}<span>${n}</span></button>
+<button class="et${p.p === null ? ' sans' : ''}" data-a="fiche" aria-label="Modifier le prix : ${n}"><span class="prix">${p.p === null ? 'Prix ?' : (p.v ? '≈ ' : '') + euro(p.p * l.q)}</span></button>
+<div class="qt"><button data-a="moins" aria-label="Un de moins : ${n}">−</button>${l.q}<button data-a="plus" aria-label="Un de plus : ${n}">+</button></div></div>`;
+}
+function tuileCat(id) {
+  const p = S.prod[id], n = esc(p.n), l = S.liste[id];
+  return `<button class="t" data-id="${esc(id)}" data-a="ajout" aria-label="Ajouter ${n}"><span class="corps">${dessin(p)}<span>${n}</span></span><span class="p">${l ? 'Déjà × ' + l.q : p.p === null ? 'Sans prix' : (p.v ? '≈ ' : '') + euro(p.p)}</span></button>`;
+}
+function afficher() {
+  const ids = enListe().sort((a, b) => RAYONS.indexOf(S.prod[a].r) - RAYONS.indexOf(S.prod[b].r) || S.prod[a].n.localeCompare(S.prod[b].n, 'fr'));
+  const reste = ids.filter(i => !S.liste[i].d), pris = ids.filter(i => S.liste[i].d);
+  const somme = t => t.reduce((s, i) => s + (S.prod[i].p || 0) * S.liste[i].q, 0);
+  const sans = ids.filter(i => S.prod[i].p === null).length, q = simple($('q').value);
+  $('total').textContent = euro(somme(ids));
+  $('infos').innerHTML = [ids.length + (ids.length > 1 ? ' articles' : ' article'), sans ? sans + ' sans prix' : '', pris.length ? euro(somme(pris)) + ' au chariot' : ''].filter(Boolean).join('<br>');
+  $('efface').hidden = !q;
+  $('zone-liste').hidden = !!q; $('zone-pris').hidden = !!q || !pris.length; $('rayons').hidden = !!q;
+  $('vide').hidden = ids.length > 0;
+  $('liste').innerHTML = reste.map(tuileListe).join('');
+  $('pris').innerHTML = pris.map(tuileListe).join('');
+  let cat = Object.keys(S.prod);
+  const rang = i => { const n = simple(S.prod[i].n); return n === q ? 2 : n.startsWith(q) ? 1 : 0; };
+  const tri = (a, b) => passages(S.prod[b]) - passages(S.prod[a]) || S.prod[a].n.localeCompare(S.prod[b].n, 'fr');
+  if (q) cat = cat.filter(i => q.split(' ').every(m => simple(S.prod[i].n + ' ' + S.prod[i].r).includes(m))).sort((a, b) => rang(b) - rang(a) || tri(a, b));
+  else if (rayon === 'Habituels') cat = cat.filter(i => S.prod[i].h.length && !S.liste[i]).sort(tri).slice(0, 24);
+  else cat = cat.filter(i => S.prod[i].r === rayon && !S.liste[i]).sort(tri);
+  let h = cat.map(tuileCat).join('');
+  if (q && !cat.some(i => simple(S.prod[i].n) === q)) h += `<button class="t" data-a="nouveau"><span class="corps"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7v18M7 16h18"/></svg><span>${esc($('q').value.trim())}</span></span><span class="p">Ajouter, sans prix</span></button>`;
+  $('cat').innerHTML = h || '<p class="vide" style="grid-column:1/-1">Tout ce rayon est déjà dans ta liste.</p>';
+}
+function chips() {
+  const t = ['Habituels', ...RAYONS.filter(r => Object.values(S.prod).some(p => p.r === r))];
+  $('rayons').innerHTML = t.map(r => `<button data-r="${r}" aria-pressed="${r === rayon}">${r}</button>`).join('');
+}
+let tt;
+function toast(m, lib, f) {
+  const z = $('toast'), b = z.querySelector('button');
+  z.querySelector('span').textContent = m; b.textContent = lib || 'OK'; b.onclick = () => { z.hidden = true; if (f) f(); };
+  z.hidden = false; clearTimeout(tt); tt = setTimeout(() => z.hidden = true, 6000);
+}
+function ajouter(id) {
+  const l = S.liste[id];
+  mettre('liste', id, { q: l && !l.d ? l.q + 1 : 1, d: false });
+  $('q').value = ''; afficher();
+}
+function retirer(ids, m) {
+  const avant = ids.map(i => [i, S.liste[i]]);
+  ids.forEach(i => mettre('liste', i, null)); afficher();
+  toast(m, 'Annuler', () => { avant.forEach(([i, l]) => mettre('liste', i, l)); afficher(); });
+}
+function creer() {
+  const n = $('q').value.trim(); if (!n) return;
+  let id = 'X' + cle(n) + Date.now().toString(36).toUpperCase();
+  mettre('prod', id, { n: n[0].toUpperCase() + n.slice(1), r: 'Autres', i: 'sac', v: false, h: [], k: [], p: null });
+  ajouter(id); chips();
+  toast('Ajouté sans prix.', 'Mettre un prix', () => fiche(id));
+}
+document.querySelector('main').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a; if (a === 'nouveau') return creer();
+  const id = b.closest('[data-id]').dataset.id, l = S.liste[id];
+  if (a === 'ajout') return ajouter(id);
+  if (a === 'fiche') return fiche(id);
+  if (!l) return;
+  if (a === 'moins' && l.q === 1) return retirer([id], S.prod[id].n + ' retiré.');
+  mettre('liste', id, a === 'pris' ? { q: l.q, d: !l.d } : { q: l.q + (a === 'plus' ? 1 : -1), d: l.d });
+  afficher();
+});
+$('rayons').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { rayon = b.dataset.r; chips(); afficher(); } });
+$('q').addEventListener('input', afficher);
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('cat').querySelector('button'); if ($('q').value.trim() && b) b.click(); } });
+$('efface').onclick = () => { $('q').value = ''; afficher(); $('q').focus(); };
+$('fini').onclick = () => { const t = enListe().filter(i => S.liste[i].d); retirer(t, 'Chariot vidé. Pense à ajouter le ticket.'); };
+
+// --- Fiche produit
+let ouvert;
+function fiche(id) {
+  const p = S.prod[id]; if (!p) return; ouvert = id;
+  $('p-titre').textContent = p.n; $('p-nom').value = p.n; $('p-prix').value = p.p === null ? '' : (p.p / 100).toFixed(2).replace('.', ',');
+  $('p-rayon').innerHTML = RAYONS.map(r => `<option${r === p.r ? ' selected' : ''}>${r}</option>`).join('');
+  $('p-hist').innerHTML = p.h.slice(-6).reverse().map(x => `<span>${joli(x[0])} : ${euro(x[1])}</span>`).join('');
+  $('p-note').hidden = !p.v; $('p-ret').hidden = !S.liste[id]; $('d-prod').showModal();
+}
+$('p-ok').onclick = e => {
+  const p = { ...S.prod[ouvert] }, t = $('p-prix').value.trim(), c = t ? lirePrix(t) : null;
+  if (t && c === null) { e.preventDefault(); $('p-prix').focus(); return toast('Écris le prix comme 2,35'); }
+  p.n = $('p-nom').value.trim() || p.n;
+  if ($('p-rayon').value !== p.r) { p.r = $('p-rayon').value; p.i = IC_RAYON[p.r] || 'sac'; }
+  if (c !== p.p) { p.p = c; if (c !== null && !p.v) p.h = p.h.filter(x => x[0] !== jour()).concat([[jour(), c]]).slice(-20); }
+  mettre('prod', ouvert, p); chips(); afficher();
+};
+$('p-ret').onclick = () => { $('d-prod').close(); retirer([ouvert], S.prod[ouvert].n + ' retiré.'); };
+$('p-sup').onclick = () => {
+  const id = ouvert, p = S.prod[id], l = S.liste[id]; $('d-prod').close();
+  if (l) mettre('liste', id, null);
+  mettre('prod', id, null); chips(); afficher();
+  toast(p.n + ' supprimé.', 'Annuler', () => { mettre('prod', id, p); if (l) mettre('liste', id, l); chips(); afficher(); });
+};
+
+// --- Lecture des tickets
+const charge = {};
+const script = u => charge[u] || (charge[u] = new Promise((ok, ko) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { delete charge[u]; ko(new Error('Chargement impossible. Vérifie ta connexion.')); }; document.head.append(s); }));
+const RAYON_TICKET = [[/^epicerie/i, 'Épicerie'], [/^liquide/i, 'Boissons'], [/^drog/i, 'Entretien'], [/^parf|hyg/i, 'Hygiène'], [/^cr[eé]merie/i, 'Crèmerie'], [/char/i, 'Charcuterie'], [/^bouch/i, 'Boucherie'], [/^fruit/i, 'Fruits et légumes'], [/^bazar/i, 'Maison']];
+let lecteur, tickets = [];
+function etape(n) { for (const i of [1, 2, 3]) $('k' + i).hidden = i !== n; $('k-ok').hidden = n !== 3; }
+$('b-ticket').onclick = () => { $('fic').value = ''; etape(1); $('d-ticket').showModal(); };
+$('k-non').onclick = () => $('d-ticket').close();
+function retrouver(l) {
+  const c = cle(l.t), ids = Object.keys(S.prod);
+  return ids.find(i => S.prod[i].k.includes(c)) || ids.find(i => S.prod[i].k.some(k => proche(k, c))) ||
+    ids.find(i => S.prod[i].p === l.pu && S.prod[i].k.some(k => k.length > 8 && dist(k, c) <= 1)) || null;
+}
+async function image(f, y, h, z) {
+  const i = new Image(), u = URL.createObjectURL(f);
+  try { i.src = u; await i.decode(); } finally { URL.revokeObjectURL(u); }
+  const e = z * Math.min(1, 1200 / i.naturalWidth), c = document.createElement('canvas');
+  c.width = i.naturalWidth * e; c.height = i.naturalHeight * h * e;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(i, 0, i.naturalHeight * y, i.naturalWidth, i.naturalHeight * h, 0, 0, c.width, c.height);
+  return c;
+}
+$('fic').onchange = async () => {
+  const fs = [...$('fic').files]; if (!fs.length) return;
+  etape(2); $('k-bar').style.width = '4%'; $('k-txt').textContent = 'Chargement de l\'outil de lecture…';
+  try {
+    if (!lecteur) {
+      await script('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+      lecteur = await Tesseract.createWorker('fra', 1, { langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/fra@1.0.0/4.0.0_best_int' });
+      await lecteur.setParameters({ tessedit_pageseg_mode: '6' });
+    }
+    const par = {};
+    for (let n = 0; n < fs.length; n++) {
+      $('k-txt').textContent = `Lecture de la capture ${n + 1} sur ${fs.length}…`;
+      $('k-bar').style.width = (8 + 92 * n / fs.length) + '%';
+      const r = lireTicket((await lecteur.recognize(await image(fs[n], 0, 1, 1))).data.text);
+      if (!r.date) r.date = lireTicket((await lecteur.recognize(await image(fs[n], 0, .16, 2))).data.text).date;
+      const k = r.date || 'inconnue';
+      if (par[k]) { par[k].lignes = recoller(par[k].lignes, r.lignes); par[k].total = par[k].total ?? r.total; } else par[k] = r;
+    }
+    tickets = Object.values(par).filter(t => t.lignes.length).sort((a, b) => (a.date || '9') < (b.date || '9') ? -1 : 1);
+    if (!tickets.length) throw new Error('Aucun article trouvé. Vérifie que le ticket est bien visible sur la capture.');
+    verifier(); etape(3);
+  } catch (e) { etape(1); $('fic').value = ''; toast(e.message || 'La lecture a échoué.'); }
+};
+function verifier() {
+  const options = Object.keys(S.prod).sort((a, b) => S.prod[a].n.localeCompare(S.prod[b].n, 'fr')).map(i => `<option value="${esc(i)}">${esc(S.prod[i].n)}</option>`).join('');
+  $('k3').innerHTML = tickets.map((t, a) => {
+    const som = t.lignes.reduce((s, l) => s + l.ttc, 0);
+    t.lignes.forEach(l => l.id = retrouver(l));
+    const nv = t.lignes.filter(l => !l.id).length;
+    const ctrl = t.total === null ? `<p class="note">Total du ticket non visible : jette un œil aux prix.</p>` : som === t.total ? `<p class="bon">Le total tombe juste : ${euro(som)}</p>` : `<p class="faux">Écart de ${euro(Math.abs(som - t.total))} avec le total du ticket (${euro(t.total)}). Une ligne manque ou est mal lue.</p>`;
+    return `<section style="margin-bottom:20px"><label>Date du ticket<input type="date" id="dt${a}" value="${t.date || jour()}"></label><p style="margin:10px 0">${t.lignes.length} lignes lues${nv ? ', dont ' + nv + (nv > 1 ? ' nouvelles' : ' nouvelle') + ' à nommer' : ''}</p>${ctrl}<div style="margin-top:10px">` +
+      t.lignes.map((l, b) => ({ l, b })).sort((x, y) => !!x.l.id - !!y.l.id).map(({ l, b }) => {
+        const p = S.prod[l.id], d = p && p.p !== null ? l.pu - p.p : 0, i = a + '-' + b;
+        const etat = !p ? 'Nouveau' : p.v ? 'Prix variable' : d ? (d > 0 ? '+' : '−') + euro(Math.abs(d)) : 'Prix inchangé';
+        const nom = l.t[0] + l.t.slice(1).toLowerCase();
+        return `<div class="lg"><input type="checkbox" id="c${i}" checked aria-label="Garder ${esc(l.t)}"><div>${p ? `<b>${esc(p.n)}</b>` : ''}<div class="brut">${esc(l.t)}</div><span class="etat${d > 0 && !p.v ? ' rouge' : ''}">${etat}</span></div><input class="pr" id="p${i}" type="text" inputmode="decimal" value="${(l.pu / 100).toFixed(2).replace('.', ',')}" aria-label="Prix de ${esc(l.t)}">${p ? '' : `<div class="choix"><input id="n${i}" type="text" value="${esc(nom)}" aria-label="Nom du produit"><select id="s${i}" aria-label="Ou produit déjà connu"><option value="">Créer ce produit</option>${options}</select></div>`}</div>`;
+      }).join('') + '</div></section>';
+  }).join('');
+}
+$('k-ok').onclick = () => {
+  const aFaire = [];
+  for (let a = 0; a < tickets.length; a++) for (let b = 0; b < tickets[a].lignes.length; b++) {
+    const i = a + '-' + b; if (!$('c' + i).checked) continue;
+    const c = lirePrix($('p' + i).value);
+    if (c === null) { $('p' + i).focus(); return toast('Un prix n\'est pas lisible. Écris-le comme 2,35'); }
+    aFaire.push({ l: tickets[a].lignes[b], date: $('dt' + a).value || jour(), c, nom: $('n' + i)?.value.trim(), vers: $('s' + i)?.value });
+  }
+  const touches = {}, vus = new Set();
+  for (const { l, date, c, nom, vers } of aFaire) {
+    const k = cle(l.t); let id = l.id || vers || Object.keys(touches).find(i => touches[i].k.includes(k)) || k;
+    if (!touches[id]) {
+      const r = (RAYON_TICKET.find(x => x[0].test(l.r)) || [0, 'Autres'])[1];
+      touches[id] = S.prod[id] ? structuredClone(S.prod[id]) : { n: nom || l.t, r, i: IC_RAYON[r] || 'sac', v: r === 'Boucherie', h: [], k: [], p: null };
+    }
+    const p = touches[id];
+    if (!p.k.includes(k)) p.k.push(k);
+    // même ticket importé deux fois : on remplace au lieu d'ajouter
+    if (!vus.has(id + date) || !p.v) p.h = p.h.filter(x => x[0] !== date);
+    vus.add(id + date);
+    p.h.push([date, c]); p.h.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0); p.h = p.h.slice(-20); p.p = prixDe(p);
+  }
+  for (const id in touches) mettre('prod', id, touches[id]);
+  $('d-ticket').close(); chips(); afficher(); toast(Object.keys(touches).length + ' produits mis à jour.');
+};
+
+// --- Partage (Firebase)
+const REGLES = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /foyers/{code}/{col}/{id} {
+      allow read, write: if request.auth != null
+        && code.size() >= 24;
+    }
+  }
+}`;
+let foyer = null, partage = null, etat = 'Connexion…', stops = [];
+try { partage = JSON.parse(localStorage.getItem(PART)); } catch (e) {}
+const FB = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+function refus(e) { etat = e.code === 'permission-denied' ? 'Accès refusé : vérifie les règles Firestore.' : 'Partage interrompu : ' + (e.code || e.message); vuePartage(); toast(etat); }
+async function relier(p) {
+  await script(FB + 'app-compat.js'); await script(FB + 'auth-compat.js'); await script(FB + 'firestore-compat.js');
+  if (firebase.apps.length && firebase.app().options.projectId !== p.conf.projectId) await firebase.app().delete();
+  if (!firebase.apps.length) { firebase.initializeApp(p.conf); await firebase.firestore().enablePersistence({ synchronizeTabs: true }).catch(() => {}); }
+  // déjà connecté une fois : pas besoin de réseau pour repartir
+  const u = await new Promise(ok => { const s = firebase.auth().onAuthStateChanged(x => { s(); ok(x); }); });
+  if (!u) await firebase.auth().signInAnonymously();
+  return firebase.firestore().collection('foyers').doc(p.code);
+}
+function ecouter(f) {
+  foyer = f; stops.forEach(s => s()); stops = [];
+  for (const k in attente) { const i = k.indexOf('/'); envoyer(k.slice(0, i), k.slice(i + 1), attente[k]); }
+  attente = {}; localStorage.removeItem(MEMO + '-attente');
+  for (const col of ['prod', 'liste']) stops.push(f.collection(col).onSnapshot(snap => {
+    const t = {}; snap.forEach(d => t[d.id] = duCloud(d.data()));
+    if (snap.metadata.fromCache && !Object.keys(t).length) return; // hors ligne : on garde ce qu'on a
+    S[col] = t; etat = 'Partage actif.'; garder(); chips(); afficher(); vuePartage();
+  }, refus));
+}
+async function envoyerTout(f) {
+  const tout = []; for (const col of ['prod', 'liste']) for (const id in S[col]) tout.push([f.collection(col).doc(id), versCloud(S[col][id])]);
+  for (let i = 0; i < tout.length; i += 400) { const b = firebase.firestore().batch(); tout.slice(i, i + 400).forEach(([d, v]) => b.set(d, v)); await b.commit(); }
+}
+function vuePartage() {
+  $('s-non').hidden = !!partage; $('s-oui').hidden = !partage; $('s-etat').textContent = etat;
+  if (partage) $('s-txt').value = btoa(JSON.stringify(partage));
+}
+function lireConf(t) {
+  const c = {}; for (const k of ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId']) { const m = t.match(new RegExp(k + '["\']?\\s*:\\s*["\']([^"\']+)["\']')); if (m) c[k] = m[1]; }
+  return c.apiKey && c.projectId && c.appId ? c : null;
+}
+async function lancer(p, nouveau, b) {
+  const lib = b.textContent; b.disabled = true; b.textContent = 'Connexion…'; $('s-err').textContent = '';
+  try {
+    const f = await relier(p);
+    if (nouveau) await envoyerTout(f);
+    else if ((await f.collection('prod').limit(1).get({ source: 'server' })).empty) throw new Error('Aucune liste trouvée avec cette invitation.');
+    partage = p; localStorage.setItem(PART, JSON.stringify(p)); ecouter(f); vuePartage();
+  } catch (e) {
+    $('s-err').textContent = e.code === 'permission-denied' ? 'Accès refusé : vérifie les règles Firestore.' : /operation-not-allowed|configuration-not-found|admin-restricted/.test(e.code) ? 'Active la connexion « Anonyme » dans Authentication.' : e.message;
+  }
+  b.disabled = false; b.textContent = lib;
+}
+async function copier(t, zone) { try { await navigator.clipboard.writeText(t); toast('Copié.'); } catch (e) { if (zone) { zone.focus(); zone.select(); } toast('Copie à la main : le texte est sélectionné.'); } }
+$('s-regles').textContent = REGLES;
+$('b-part').onclick = () => { $('s-err').textContent = ''; vuePartage(); $('d-part').showModal(); };
+$('s-ferme').onclick = () => $('d-part').close();
+$('s-copr').onclick = () => copier(REGLES);
+$('s-cop').onclick = () => copier($('s-txt').value, $('s-txt'));
+$('s-cre').onclick = e => {
+  const conf = lireConf($('s-conf').value); if (!conf) return $('s-err').textContent = 'Je ne trouve pas apiKey, projectId et appId dans ce texte.';
+  const code = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
+  lancer({ conf, code }, true, e.target);
+};
+$('s-rej').onclick = e => {
+  let p; try { p = JSON.parse(atob($('s-inv').value.replace(/\s/g, ''))); } catch (x) {}
+  if (!p || !p.conf || !p.code) return $('s-err').textContent = 'Cette invitation est incomplète. Copie-la en entier.';
+  lancer(p, false, e.target);
+};
+$('s-stop').onclick = () => { stops.forEach(s => s()); stops = []; foyer = partage = null; attente = {}; localStorage.removeItem(MEMO + '-attente'); localStorage.removeItem(PART); vuePartage(); toast('Partage arrêté ici. La liste reste sur ce téléphone.'); };
+
+chips(); afficher();
+const reprendre = () => { if (partage && !foyer) relier(partage).then(ecouter).catch(refus); };
+reprendre(); addEventListener('online', reprendre);
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script></body></html>
