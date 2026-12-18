@@ -1,5 +1,5 @@
 // L'appli s'ouvre aussi sans réseau. Les fichiers de l'appli : réseau d'abord. Les outils externes : copie gardée.
-const C = 'courses-1';
+const C = 'courses-2';
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'manifest.json', 'icon.png'])).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(clients.claim()));
 self.addEventListener('fetch', e => {
